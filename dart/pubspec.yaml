@@ -1,6 +1,6 @@
 name: simple_3d
 description: This package was created for the convenience of 3D non-experts, including scientists.
-version: 17.3.2
+version: 18.0.0
 repository: https://github.com/MasahideMori-SimpleAppli/simple_3d/tree/main/dart
 
 environment:

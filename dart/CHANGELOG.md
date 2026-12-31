@@ -1,4 +1,4 @@
-## 17.3.2
+## 18.0.0
 
 * Fixed `Sp3dObj.addImages`, which appended to the argument list instead of this object
   and never finished when a non-empty list was passed.
@@ -22,6 +22,14 @@
   more than once when its index was duplicated in the face.
 * Fixed `move` of `Sp3dObj`, `Sp3dFragment`, and `Sp3dFace`, where the movement amount changed
   partway through when one of the target vertices was passed as the argument.
+* `Sp3dFace.getCenter` and the rotation center of `Sp3dFace.rotateInPlace` are now the average of the
+  unique vertices, so the result changes for faces with duplicated indexes.
+* `deepCopy` of `Sp3dObj`, `Sp3dFragment`, `Sp3dMaterial`, and `Sp3dPhysics`, and `Sp3dMaterial.copyWith`
+  now also copy the maps, lists, and sets nested in `option` and `others`.
+    * Nested maps with other types, such as `Map<String, int>`, become `Map<String, dynamic>` or
+      `Map<dynamic, dynamic>` in the copy.
+* `Sp3dMaterial` equality now compares the contents of the maps, lists, and sets nested in `option`.
+* Fixed `Sp3dObj.fromDict` and `Sp3dObj.fromDictV14`, which threw an error if `version` was null or a number.
 * This package has moved to the `dart` directory of the repository, which now also contains the Python version.
 
 ## 17.3.1

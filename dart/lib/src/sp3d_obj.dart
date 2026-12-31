@@ -150,11 +150,12 @@ class Sp3dObj extends CloneableFile {
   /// This is a compatibility call for older versions.
   /// * [src] : A dictionary made with toDict of this class.
   Sp3dObj.fromDictV14(Map<String, dynamic> src) {
+    final String srcVersion = src['version']?.toString() ?? '';
     vertices = Sp3dV3DList.fromDictV14(src).vertices;
     fragments = Sp3dFragmentList.fromDictV14(src).fragments;
     materials = Sp3dMaterialList.fromDictV14(src).materials;
     List<Uint8List> imgs = [];
-    if ((double.tryParse(src['version']) ?? 0) >= 9) {
+    if ((double.tryParse(srcVersion) ?? 0) >= 9) {
       for (String i in src['images']) {
         imgs.add(Uint8List.fromList(base64.decode(i)));
       }
@@ -180,7 +181,7 @@ class Sp3dObj extends CloneableFile {
     layerNum = src.containsKey('layer_num') ? src['layer_num'] : 0;
     EnumSp3dDrawMode? nDrawMode;
     if (src.containsKey('draw_mode')) {
-      if (src['version'] == "10") {
+      if (srcVersion == "10") {
         nDrawMode = src['draw_mode'] == 0
             ? EnumSp3dDrawMode.normal
             : EnumSp3dDrawMode.rect;

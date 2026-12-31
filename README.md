@@ -10,7 +10,7 @@ There are a Dart (Flutter) version and a Python version, and files can be exchan
 - `check.py`: runs the tests of both packages and compares their results.
 - `cross/`: the program that compares the results of both packages.
 
-From version 17.3.2, both packages are updated together, and the same version number means the same behavior.
+From version 18.0.0, both packages are updated together, and the same version number means the same behavior.
 
 ## 日本語
 
@@ -22,7 +22,7 @@ Dart（Flutter）版と Python版があり、相互にファイルをやり取�
 - `check.py`: 両方の試験と、両言語の結果の比較をまとめて行うもの
 - `cross/`: 両言語の結果を比べるプログラム
 
-バージョン 17.3.2 以降は両方を同時に更新し、同じバージョン番号であれば同じ動作になるようにします。
+バージョン 18.0.0 以降は両方を同時に更新し、同じバージョン番号であれば同じ動作になるようにします。
 
 ## License
 

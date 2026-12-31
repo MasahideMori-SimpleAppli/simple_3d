@@ -1,6 +1,6 @@
 # Changelog
 
-## [17.3.2] - 2026-12-31
+## [18.0.0] - 2026-12-31
 
 ### Fixed
 - `Sp3dObj`: `cleaning` could shift `image_index` multiple times when a material was shared by multiple faces.
@@ -18,8 +18,21 @@
 - `Sp3dColor`: `to_argb_int` rounded halves to the nearest even number, unlike the Dart version.
 - `Sp3dFragment`: `get_unique_vertices_indexes` and `get_unique_material_indexes` did not keep the order of
   appearance, so the order of the vertices and materials of `Sp3dObj.clone_part` could differ from the Dart version.
+- `Sp3dObj`, `Sp3dFragment`, `Sp3dMaterial`, `Sp3dPhysics`: `deep_copy` and `Sp3dMaterial.copy_with` shared the
+  containers nested in `option` and `others` with the original.
+- `Sp3dMaterial`: `hash` raised `TypeError` if `option` contained a nested container.
+- `Sp3dMaterial`: `from_dict` and `from_dict_v14` did not convert `texture_coordinates` to `float`, and raised
+  `IndexError` for an odd number of values.
+- `Sp3dObj`: `from_dict` raised an error if `version` was `None` or a string such as `"9.0"`.
+- `Sp3dPhysics`, `Sp3dFace`: `from_dict` (and `Sp3dFace.from_dict_v14`) raised `KeyError` if an optional key was missing.
+
+### Added
+- `Sp3dObj`: `from_dict_v14` is now public.
 
 ### Changed
+- `Sp3dFace`: `get_center` and the rotation center of `rotate_in_place` are now the average of the unique vertices,
+  so the result changes for faces with duplicated indexes.
+- `Sp3dPhysics`: the constructor now converts `mass`, `speed`, `angular_velocity`, and `angle` to `float`.
 - `Sp3dV3D`: `angle` and `angle_to` now return `0` if either vector has zero length, and `ave` returns a zero
   vector for an empty list, instead of raising `ZeroDivisionError`.
 - The source code has moved to the `python` directory of the

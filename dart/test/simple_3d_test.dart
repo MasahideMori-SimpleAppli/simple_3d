@@ -1104,7 +1104,9 @@ void main() {
       [],
     );
     expect(
-      objCenter.fragments[0].getCenter(objCenter).equals(Sp3dV3D(1, 1, 0), 1e-6),
+      objCenter.fragments[0]
+          .getCenter(objCenter)
+          .equals(Sp3dV3D(1, 1, 0), 1e-6),
       true,
     );
   });
@@ -1221,5 +1223,34 @@ void main() {
     );
     final face = Sp3dFace([0, 0, 1], null);
     expect(face.getCenter(obj).equals(Sp3dV3D(1, 0, 0), 1e-6), true);
+  });
+
+  test('deepCopy keeps the types of nested lists and sets', () {
+    final option = Sp3dObj([], [], [], [], option: {
+      'ints': <int>[1],
+      'bytes': Uint8List.fromList([1, 2]),
+      'set': <int>{1},
+      'lists': <List<int>>[
+        [1]
+      ],
+      'maps': <Map<String, int>>[
+        {'a': 1}
+      ],
+    }).deepCopy().option!;
+    expect(option['ints'], isA<List<int>>());
+    expect(option['bytes'], isA<Uint8List>());
+    expect(option['set'], isA<Set<int>>());
+    expect(option['lists'], isA<List<List<int>>>());
+    expect(option['maps'], [
+      {'a': 1}
+    ]);
+  });
+
+  test('fromDict accepts null and numeric versions in the V14 format', () {
+    for (final dynamic version in [null, 9, 20, '9.0']) {
+      final d = Sp3dObj([Sp3dV3D(1, 2, 3)], [], [], []).toDictV14();
+      d['version'] = version;
+      expect(Sp3dObj.fromDict(d).vertices.length, 1);
+    }
   });
 }
