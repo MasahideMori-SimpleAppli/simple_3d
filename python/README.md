@@ -195,6 +195,11 @@ Each atom has one vertex when calculated or saved, and you can draw a sphere onl
 For compatibility with older versions (≤ v20, snake_case keys), use `to_dict_v14()`.
 `from_dict()` automatically detects the version and calls the appropriate loader.
 
+## Agent Skills
+
+An Agent Skill for AI coding assistants is provided under `skills/simple-3d-python/` (following the open Agent Skills `SKILL.md` specification).
+You can install it into your project's agent skills directory (such as `.agents/skills/` or `.claude/skills/`) or reference it with a skills CLI such as `npx skills add`.
+
 ## License
 
 This software is released under the MIT License. See the LICENSE file for details.

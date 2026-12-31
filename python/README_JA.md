@@ -194,6 +194,11 @@ Simple 3D Format
 旧バージョン（v20以下、snake_caseキー）との互換性が必要な場合は `to_dict_v14()` を使用してください。
 `from_dict()` はバージョンを自動判定し、適切な読み込み処理を呼び出します。
 
+## Agent Skills
+
+AI コーディングアシスタント向けの Agent Skill を `skills/simple-3d-python/` 配下に同梱しています（Agent Skills 仕様の `SKILL.md` 形式）。
+プロジェクトのスキルディレクトリ（`.agents/skills/` や `.claude/skills/` など）へ配置するか、`npx skills add` 等の対応ツールから取り込んで利用できます。
+
 ## ライセンス
 
 このソフトウェアはMITライセンスの元配布されます。LICENSEファイルの内容をご覧ください。

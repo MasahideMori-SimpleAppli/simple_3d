@@ -69,6 +69,14 @@ final sp3dObjDict = sp3dObj.toDict();
 final restored = Sp3dObj.fromDict(sp3dObjDict);
 ```
 
+## Agent Skills
+This package bundles an official Dart Agent Skill under `skills/simple-3d-dart/` so AI coding assistants can follow `simple_3d` conventions accurately.
+
+After adding `simple_3d` to your `pubspec.yaml`, install the skill into your workspace using Dart's official `skills` tool:
+```bash
+dart run skills@ get -p simple_3d
+```
+
 ## Support
 If you need paid support for any reason, please contact my company.  
 This package is developed by me personally, but may be supported via the company.  

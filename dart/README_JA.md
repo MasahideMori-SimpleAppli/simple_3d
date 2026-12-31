@@ -68,6 +68,14 @@ final sp3dObjDict = sp3dObj.toDict();
 final restored = Sp3dObj.fromDict(sp3dObjDict);
 ```
 
+## Agent Skills
+このパッケージには、`skills/simple-3d-dart/` 配下に Dart 公式仕様の Agent Skill が同梱されています。
+
+`pubspec.yaml` に `simple_3d` を追加した後、以下のコマンドでワークスペースへ取り込めます。
+```bash
+dart run skills@ get -p simple_3d
+```
+
 ## サポート
 もし何らかの理由で有償のサポートが必要な場合は私の会社に問い合わせてください。  
 このパッケージは私が個人で開発していますが、会社経由でサポートできる場合があります。  
