@@ -112,7 +112,8 @@ void main() {
       expect(Sp3dV3D.angle(v, zero), 0.0);
     });
 
-    test('angleOnPlane does not return NaN for identical projected vectors', () {
+    test('angleOnPlane does not return NaN for identical projected vectors',
+        () {
       final v = Sp3dV3D(1, 1, 2);
       final a = Sp3dV3D.angleOnPlane(v, v, Sp3dV3D(1, 0, 0));
       expect(a.isNaN, isFalse);
