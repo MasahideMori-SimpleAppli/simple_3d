@@ -610,14 +610,14 @@ void main() {
           const Color.fromARGB(255, 0, 255, 0))
     ], []);
     obj2.rotateBy(Sp3dV3D(1, 0, 0), Sp3dV3D(0, 1, 0).nor(), 90 * pi / 180);
-    expect(obj.vertices[0].equals(Sp3dV3D(1, 0, 1), 0.001), true);
-    expect(obj.vertices[1].equals(Sp3dV3D(1, 0, 0), 0.001), true);
-    expect(obj.vertices[2].equals(Sp3dV3D(1, 1, 0), 0.001), true);
-    expect(obj.vertices[3].equals(Sp3dV3D(1, 1, 1), 0.001), true);
-    expect(obj.vertices[4].equals(Sp3dV3D(0, 0, 1), 0.001), true);
-    expect(obj.vertices[5].equals(Sp3dV3D(0, 0, 0), 0.001), true);
-    expect(obj.vertices[6].equals(Sp3dV3D(0, 1, 0), 0.001), true);
-    expect(obj.vertices[7].equals(Sp3dV3D(0, 1, 1), 0.001), true);
+    expect(obj2.vertices[0].equals(Sp3dV3D(1, 0, 1), 0.001), true);
+    expect(obj2.vertices[1].equals(Sp3dV3D(1, 0, 0), 0.001), true);
+    expect(obj2.vertices[2].equals(Sp3dV3D(1, 1, 0), 0.001), true);
+    expect(obj2.vertices[3].equals(Sp3dV3D(1, 1, 1), 0.001), true);
+    expect(obj2.vertices[4].equals(Sp3dV3D(0, 0, 1), 0.001), true);
+    expect(obj2.vertices[5].equals(Sp3dV3D(0, 0, 0), 0.001), true);
+    expect(obj2.vertices[6].equals(Sp3dV3D(0, 1, 0), 0.001), true);
+    expect(obj2.vertices[7].equals(Sp3dV3D(0, 1, 1), 0.001), true);
   });
 
   test('addVertices and addMaterials test', () {
@@ -700,12 +700,12 @@ void main() {
   });
 
   test('version up test of Sp3dMaterial version 9', () {
-    final fmt = Sp3dFragment([], name: "test");
-    Map<String, dynamic> m = fmt.toDict();
+    final mt = Sp3dMaterial(Colors.black, true, 1, Colors.black, name: 'test');
+    Map<String, dynamic> m = mt.toDictV14();
     expect(m['name'] == 'test', true);
     m.remove('name');
     expect(m.containsKey('name'), false);
-    expect(Sp3dFragment.fromDict(m).name == null, true);
+    expect(Sp3dMaterial.fromDictV14(m).name == null, true);
   });
 
   test('version up test of Sp3dMaterial', () {
@@ -915,5 +915,197 @@ void main() {
     final newFormatRestoredStr = newFormatRestored.toDict().toString();
     expect(newFormatStr == newFormatRestoredStr, true);
     expect(newFormatStr == newFormatRestored.toDictV14().toString(), false);
+  });
+
+  test('Sp3dObj addImages test', () {
+    final obj = Sp3dObj([], [], [], [
+      Uint8List.fromList([1, 2, 3]),
+    ]);
+    final indexes = obj.addImages([
+      Uint8List.fromList([4, 5]),
+      Uint8List.fromList([6, 7, 8]),
+    ]);
+    expect(indexes, [1, 2]);
+    expect(obj.images.length, 3);
+    expect(obj.images[1], Uint8List.fromList([4, 5]));
+    expect(obj.images[2], Uint8List.fromList([6, 7, 8]));
+    // Passing obj.images itself should not cause an infinite loop.
+    final selfIndexes = obj.addImages(obj.images);
+    expect(selfIndexes, [3, 4, 5]);
+    expect(obj.images.length, 6);
+  });
+
+  test('Sp3dObj cleaning with shared material and unused leading image', () {
+    final img0 = Uint8List.fromList([0]); // unused
+    final img1 = Uint8List.fromList([1, 1]); // used by material 0
+    final img2 = Uint8List.fromList([2, 2, 2]); // used by material 1 (2 faces)
+    final obj = Sp3dObj(
+      [
+        Sp3dV3D(0, 0, 0),
+        Sp3dV3D(1, 0, 0),
+        Sp3dV3D(1, 1, 0),
+        Sp3dV3D(0, 1, 0),
+      ],
+      [
+        Sp3dFragment([
+          Sp3dFace([0, 1, 2], 0),
+          Sp3dFace([0, 2, 3], 1),
+          Sp3dFace([1, 2, 3], 1),
+        ]),
+      ],
+      [
+        Sp3dMaterial(Colors.red, true, 1, Colors.black, imageIndex: 1),
+        Sp3dMaterial(Colors.blue, true, 1, Colors.black, imageIndex: 2),
+      ],
+      [img0, img1, img2],
+    );
+    obj.cleaning();
+    expect(obj.images.length, 2);
+    expect(obj.images[0], img1);
+    expect(obj.images[1], img2);
+    expect(obj.materials[0].imageIndex, 0);
+    expect(obj.materials[1].imageIndex, 1);
+  });
+
+  test('Sp3dObj fromDict restores Sp3dMaterialList version 1 colors', () {
+    const expectedBg = Color.fromARGB(255, 64, 128, 192);
+    const expectedStroke = Color.fromARGB(255, 10, 20, 30);
+    final obj = Sp3dObj(
+      [Sp3dV3D(0, 0, 0)],
+      [
+        Sp3dFragment([
+          Sp3dFace([0], 0),
+        ]),
+      ],
+      [
+        Sp3dMaterial(expectedBg, true, 1, expectedStroke),
+      ],
+      [],
+    );
+    final dict = obj.toDict();
+    // Simulate simple_3d v15 format: Sp3dObj version 21 + Sp3dMaterialList version 1 (0..255 int colors)
+    dict['version'] = '21';
+    dict['materials'] = {
+      'className': 'Sp3dMaterialList',
+      'version': '1',
+      'material': [
+        obj.materials[0].toDict(version: 1),
+      ],
+    };
+    final restored = Sp3dObj.fromDict(dict);
+    expect(restored.materials.length, 1);
+    expect(restored.materials[0].bg, expectedBg);
+    expect(restored.materials[0].strokeColor, expectedStroke);
+  });
+
+  test('Sp3dMaterial copyWith preserves option when omitted', () {
+    final m1 = Sp3dMaterial(
+      Colors.black,
+      true,
+      1,
+      Colors.white,
+      name: 'orig',
+      option: {'key': 'value'},
+    );
+    final m2 = m1.copyWith(name: 'copied');
+    expect(m2.name, 'copied');
+    expect(m2.option, {'key': 'value'});
+    // Mutating copied option must not affect original
+    m2.option!['key'] = 'changed';
+    expect(m1.option!['key'], 'value');
+  });
+
+  test('Sp3dFragment transforms shared vertices only once', () {
+    // Two triangles sharing vertices 0 and 2 (forming a unit square on XY plane)
+    Sp3dObj buildObj() => Sp3dObj(
+          [
+            Sp3dV3D(0, 0, 0),
+            Sp3dV3D(1, 0, 0),
+            Sp3dV3D(1, 1, 0),
+            Sp3dV3D(0, 1, 0),
+          ],
+          [
+            Sp3dFragment([
+              Sp3dFace([0, 1, 2], 0),
+              Sp3dFace([0, 2, 3], 0),
+            ]),
+          ],
+          [
+            Sp3dMaterial(Colors.green, true, 1, Colors.black),
+          ],
+          [],
+        );
+
+    // move
+    final objMove = buildObj();
+    objMove.fragments[0].move(objMove, Sp3dV3D(10, 0, 0));
+    expect(objMove.vertices[0].equals(Sp3dV3D(10, 0, 0), 1e-6), true);
+    expect(objMove.vertices[1].equals(Sp3dV3D(11, 0, 0), 1e-6), true);
+    expect(objMove.vertices[2].equals(Sp3dV3D(11, 1, 0), 1e-6), true);
+    expect(objMove.vertices[3].equals(Sp3dV3D(10, 1, 0), 1e-6), true);
+
+    // rotate
+    final objRot = buildObj();
+    objRot.fragments[0].rotate(objRot, Sp3dV3D(0, 0, 1), pi / 2);
+    expect(objRot.vertices[0].equals(Sp3dV3D(0, 0, 0), 1e-6), true);
+    expect(objRot.vertices[1].equals(Sp3dV3D(0, 1, 0), 1e-6), true);
+    expect(objRot.vertices[2].equals(Sp3dV3D(-1, 1, 0), 1e-6), true);
+    expect(objRot.vertices[3].equals(Sp3dV3D(-1, 0, 0), 1e-6), true);
+
+    // rotateInPlace
+    final objRotInPlace = buildObj();
+    objRotInPlace.fragments[0].rotateInPlace(
+      objRotInPlace,
+      Sp3dV3D(0, 0, 1),
+      pi / 2,
+    );
+    expect(objRotInPlace.vertices[0].equals(Sp3dV3D(1, 0, 0), 1e-6), true);
+    expect(objRotInPlace.vertices[1].equals(Sp3dV3D(1, 1, 0), 1e-6), true);
+    expect(objRotInPlace.vertices[2].equals(Sp3dV3D(0, 1, 0), 1e-6), true);
+    expect(objRotInPlace.vertices[3].equals(Sp3dV3D(0, 0, 0), 1e-6), true);
+
+    // rotateBy
+    final objRotBy = buildObj();
+    objRotBy.fragments[0].rotateBy(
+      Sp3dV3D(1, 0, 0),
+      objRotBy,
+      Sp3dV3D(0, 0, 1),
+      pi / 2,
+    );
+    expect(objRotBy.vertices[0].equals(Sp3dV3D(1, -1, 0), 1e-6), true);
+    expect(objRotBy.vertices[1].equals(Sp3dV3D(1, 0, 0), 1e-6), true);
+    expect(objRotBy.vertices[2].equals(Sp3dV3D(0, 0, 0), 1e-6), true);
+    expect(objRotBy.vertices[3].equals(Sp3dV3D(0, -1, 0), 1e-6), true);
+
+    // scale
+    final objScale = buildObj();
+    objScale.fragments[0].scale(Sp3dV3D(0, 0, 0), objScale, 2.0);
+    expect(objScale.vertices[0].equals(Sp3dV3D(0, 0, 0), 1e-6), true);
+    expect(objScale.vertices[1].equals(Sp3dV3D(2, 0, 0), 1e-6), true);
+    expect(objScale.vertices[2].equals(Sp3dV3D(2, 2, 0), 1e-6), true);
+    expect(objScale.vertices[3].equals(Sp3dV3D(0, 2, 0), 1e-6), true);
+
+    // getCenter (unweighted by vertex sharing frequency)
+    final objCenter = Sp3dObj(
+      [
+        Sp3dV3D(0, 0, 0),
+        Sp3dV3D(2, 0, 0),
+        Sp3dV3D(0, 2, 0),
+        Sp3dV3D(2, 2, 0),
+      ],
+      [
+        Sp3dFragment([
+          Sp3dFace([0, 1, 2], 0),
+          Sp3dFace([0, 2, 3], 0),
+          Sp3dFace([0, 1, 3], 0),
+        ]),
+      ],
+      [],
+      [],
+    );
+    expect(
+      objCenter.fragments[0].getCenter(objCenter).equals(Sp3dV3D(1, 1, 0), 1e-6),
+      true,
+    );
   });
 }

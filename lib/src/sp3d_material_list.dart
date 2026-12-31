@@ -36,8 +36,9 @@ class Sp3dMaterialList {
   /// * [src] : A dictionary made with toDict of this class.
   static Sp3dMaterialList fromDict(Map<String, dynamic> src) {
     List<Sp3dMaterial> mtrs = [];
+    final int mVersion = int.parse(src['materials']['version']);
     for (var i in src['materials']['material']) {
-      mtrs.add(Sp3dMaterial.fromDict(i, int.parse(src["version"])));
+      mtrs.add(Sp3dMaterial.fromDict(i, mVersion));
     }
     return Sp3dMaterialList(mtrs);
   }

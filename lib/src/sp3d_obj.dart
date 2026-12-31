@@ -427,10 +427,11 @@ class Sp3dObj extends CloneableFile {
   /// * [images] : The images you want to add to this object.
   ///
   List<int> addImages(List<Uint8List> images) {
-    final int nowLen = images.length;
+    final int nowLen = this.images.length;
+    final int addLen = images.length;
     List<int> r = [];
-    for (int i = 0; i < images.length; i++) {
-      images.add(images[i]);
+    for (int i = 0; i < addLen; i++) {
+      this.images.add(images[i]);
       r.add(nowLen + i);
     }
     return r;
@@ -475,15 +476,16 @@ class Sp3dObj extends CloneableFile {
     for (int i = 0; i < images.length; i++) {
       imageUses.add(false);
     }
-    // 高速化のための、修正が必要な可能性のあるFaceのバッファ。
-    List<Sp3dFace> imageIndexTargets = [];
+    // 高速化のための、修正が必要な可能性のあるMaterialおよびFaceのバッファ。
+    Set<Sp3dMaterial> imageIndexTargets = Set<Sp3dMaterial>.identity();
     List<Sp3dFace> materialIndexTargets = [];
     for (Sp3dFace i in allFaces) {
       if (i.materialIndex != null) {
         materialIndexTargets.add(i);
-        if (materials[i.materialIndex!].imageIndex != null) {
-          imageUses[materials[i.materialIndex!].imageIndex!] = true;
-          imageIndexTargets.add(i);
+        final Sp3dMaterial m = materials[i.materialIndex!];
+        if (m.imageIndex != null) {
+          imageUses[m.imageIndex!] = true;
+          imageIndexTargets.add(m);
         }
       }
     }
@@ -491,10 +493,9 @@ class Sp3dObj extends CloneableFile {
     for (int i = imageUses.length - 1; i >= 0; i--) {
       if (!imageUses[i]) {
         images.removeAt(i);
-        for (Sp3dFace j in imageIndexTargets) {
-          if (materials[j.materialIndex!].imageIndex! > i) {
-            materials[j.materialIndex!].imageIndex =
-                materials[j.materialIndex!].imageIndex! - 1;
+        for (Sp3dMaterial m in imageIndexTargets) {
+          if (m.imageIndex! > i) {
+            m.imageIndex = m.imageIndex! - 1;
           }
         }
       }

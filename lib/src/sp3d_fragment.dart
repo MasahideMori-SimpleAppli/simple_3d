@@ -138,8 +138,8 @@ class Sp3dFragment {
   /// * [parent] : parent obj.
   /// * [v] : vector.
   Sp3dFragment move(Sp3dObj parent, Sp3dV3D v) {
-    for (Sp3dFace i in faces) {
-      i.move(parent, v);
+    for (int i in getUniqueVerticesIndexes()) {
+      parent.vertices[i].add(v);
     }
     return this;
   }
@@ -152,8 +152,8 @@ class Sp3dFragment {
   /// * [norAxis] : normalized rotate axis vector.
   /// * [radian] : radian = degree * pi / 180.
   Sp3dFragment rotate(Sp3dObj parent, Sp3dV3D norAxis, double radian) {
-    for (Sp3dFace i in faces) {
-      i.rotate(parent, norAxis, radian);
+    for (int i in getUniqueVerticesIndexes()) {
+      parent.vertices[i].rotate(norAxis, radian);
     }
     return this;
   }
@@ -170,9 +170,9 @@ class Sp3dFragment {
   /// * [norAxis] : normalized rotate axis vector.
   /// * [radian] : radian = degree * pi / 180.
   Sp3dFragment rotateInPlace(Sp3dObj parent, Sp3dV3D norAxis, double radian) {
-    final List<Sp3dV3D> fragmentVertices = [];
-    for (Sp3dFace i in faces) {
-      fragmentVertices.addAll(i.getVertices(parent));
+    final List<Sp3dV3D> fragmentVertices = _getUniqueVertices(parent);
+    if (fragmentVertices.isEmpty) {
+      return this;
     }
     final Sp3dV3D center = Sp3dV3D.ave(fragmentVertices);
     final Sp3dV3D diff = Sp3dV3D(0, 0, 0) - center;
@@ -194,15 +194,21 @@ class Sp3dFragment {
   /// * [radian] : radian = degree * pi / 180.
   Sp3dFragment rotateBy(
       Sp3dV3D center, Sp3dObj parent, Sp3dV3D norAxis, double radian) {
-    final List<Sp3dV3D> fragmentVertices = [];
-    for (Sp3dFace i in faces) {
-      fragmentVertices.addAll(i.getVertices(parent));
+    final List<Sp3dV3D> fragmentVertices = _getUniqueVertices(parent);
+    if (fragmentVertices.isEmpty) {
+      return this;
     }
     final Sp3dV3D diff = Sp3dV3D(0, 0, 0) - center;
     _moveForRotateInPlace(fragmentVertices, diff);
     _rotateForRotateInPlace(fragmentVertices, norAxis, radian);
     _moveForRotateInPlace(fragmentVertices, diff * -1);
     return this;
+  }
+
+  List<Sp3dV3D> _getUniqueVertices(Sp3dObj parent) {
+    return [
+      for (int i in getUniqueVerticesIndexes()) parent.vertices[i],
+    ];
   }
 
   void _moveForRotateInPlace(List<Sp3dV3D> targets, Sp3dV3D v) {
@@ -229,10 +235,7 @@ class Sp3dFragment {
   /// * [parent] : parent obj.
   /// * [mag] : Magnification when enlarging.
   Sp3dFragment scale(Sp3dV3D bp, Sp3dObj parent, double mag) {
-    final List<Sp3dV3D> fragmentVertices = [];
-    for (Sp3dFace i in faces) {
-      fragmentVertices.addAll(i.getVertices(parent));
-    }
+    final List<Sp3dV3D> fragmentVertices = _getUniqueVertices(parent);
     for (Sp3dV3D i in fragmentVertices) {
       i.set(bp + (i - bp) * mag);
     }
@@ -245,11 +248,7 @@ class Sp3dFragment {
   ///
   /// * [parent] : parent obj.
   Sp3dV3D getCenter(Sp3dObj parent) {
-    List<Sp3dV3D> allV = [];
-    for (Sp3dFace i in faces) {
-      allV.addAll(i.getVertices(parent));
-    }
-    return Sp3dV3D.ave(allV);
+    return Sp3dV3D.ave(_getUniqueVertices(parent));
   }
 
   /// (en)Flips the orientation of all faces.

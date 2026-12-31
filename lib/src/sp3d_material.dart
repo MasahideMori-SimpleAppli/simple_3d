@@ -106,7 +106,7 @@ class Sp3dMaterial {
         imageIndex: imageIndex ?? this.imageIndex,
         textureCoordinates: textureCoordinates ?? tCoord,
         name: name ?? this.name,
-        option: option ?? (option != null ? {...option} : null));
+        option: option ?? (this.option != null ? {...this.option!} : null));
   }
 
   /// Convert the object to a dictionary.

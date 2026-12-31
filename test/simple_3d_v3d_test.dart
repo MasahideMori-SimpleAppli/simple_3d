@@ -79,7 +79,11 @@ void main() {
       expect(projected.y, 0.0);
       expect(projected.z, 1.0);
 
-      expect(v.projectOnPlane(zero), equals(v)); // normal=0ならそのまま
+      final projectedZeroNormal = v.projectOnPlane(zero);
+      expect(projectedZeroNormal, equals(v)); // normal=0なら同じ値
+      expect(identical(projectedZeroNormal, v), isFalse); // 参照は分離されること
+      projectedZeroNormal.add(Sp3dV3D(10, 0, 0));
+      expect(v, equals(Sp3dV3D(1, 1, 1)));
     });
 
     test('directionOnPlane: returns unit vector or zero', () {
@@ -90,6 +94,37 @@ void main() {
 
       final parallelV = Sp3dV3D(0, 0, 5);
       expect(parallelV.directionOnPlane(z), equals(zero)); // 平行ならzero
+    });
+  });
+
+  group('Sp3dV3D.angle and ave edge cases', () {
+    test('angle does not return NaN for identical or opposite vectors', () {
+      final v = Sp3dV3D(1, 1, 1);
+      final sameAngle = Sp3dV3D.angle(v, v);
+      expect(sameAngle.isNaN, isFalse);
+      expect(sameAngle, closeTo(0.0, 1e-9));
+
+      final oppAngle = Sp3dV3D.angle(v, v * -1.0);
+      expect(oppAngle.isNaN, isFalse);
+      expect(oppAngle, closeTo(pi, 1e-9));
+
+      expect(Sp3dV3D.angle(zero, v), 0.0);
+      expect(Sp3dV3D.angle(v, zero), 0.0);
+    });
+
+    test('angleOnPlane does not return NaN for identical projected vectors', () {
+      final v = Sp3dV3D(1, 1, 2);
+      final a = Sp3dV3D.angleOnPlane(v, v, Sp3dV3D(1, 0, 0));
+      expect(a.isNaN, isFalse);
+      expect(a, closeTo(0.0, 1e-9));
+    });
+
+    test('ave returns zero vector for empty list', () {
+      final avg = Sp3dV3D.ave([]);
+      expect(avg.x.isNaN, isFalse);
+      expect(avg.y.isNaN, isFalse);
+      expect(avg.z.isNaN, isFalse);
+      expect(avg, equals(zero));
     });
   });
 }

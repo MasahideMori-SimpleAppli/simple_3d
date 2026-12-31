@@ -197,7 +197,14 @@ class Sp3dV3D {
   /// (ja)２つのベクトルの成す角（ラジアン）を返します。
   /// 度に変換する場合は degrees = radian*180/pi です。
   static double angle(Sp3dV3D a, Sp3dV3D b) {
-    return acos(Sp3dV3D.dot(a, b) / (a.len() * b.len()));
+    final double lenA = a.len();
+    final double lenB = b.len();
+    if (lenA == 0 || lenB == 0) {
+      return 0.0;
+    }
+    final Sp3dV3D na = a / lenA;
+    final Sp3dV3D nb = b / lenB;
+    return atan2(Sp3dV3D.cross(na, nb).len(), Sp3dV3D.dot(na, nb));
   }
 
   /// (en)Return the radian between vector A and vector B.
@@ -297,7 +304,7 @@ class Sp3dV3D {
   /// * [normal] : plane normal defining the projection plane (it will be normalized internally).
   Sp3dV3D projectOnPlane(Sp3dV3D normal) {
     final nLen = normal.len();
-    if (nLen == 0) return this;
+    if (nLen == 0) return deepCopy();
     final n = normal / nLen;
     return this - n * Sp3dV3D.dot(this, n);
   }
@@ -515,6 +522,9 @@ class Sp3dV3D {
   ///
   /// (ja)平均したベクトルを返します。
   static Sp3dV3D ave(List<Sp3dV3D> v) {
+    if (v.isEmpty) {
+      return Sp3dV3D.zero();
+    }
     double x = 0;
     double y = 0;
     double z = 0;
