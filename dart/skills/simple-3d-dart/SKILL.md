@@ -34,7 +34,7 @@ Use `package:simple_3d/simple_3d.dart` to construct, manipulate, and JSON-serial
 - **Deduplicate materials when building meshes**: use `obj.addMaterialIfNeeded(material)` instead of `addMaterials` to reuse identical materials by content equality.
 - **Clean up after deletions**: call `obj.cleaning()` after removing fragments or faces to drop unused vertices, materials, and images and compact all internal indices in place.
 - **Extract sub-objects cleanly**: use `obj.clonePart(targetFragments)` to create a self-contained `Sp3dObj` with remapped vertex, material, and image indices.
-- **Use particles for large atom/point simulations**: set `Sp3dFragment([Sp3dFace([vertexIdx], matIdx)], isParticle: true, r: radius)` so each particle needs only one vertex in memory and on disk.
+- **Use particles for large atom/point simulations**: set `Sp3dFragment([Sp3dFace([vertexIdx], matIdx)], isParticle: true, r: radius)` so each particle needs only one vertex in memory and on disk. `resize` and `scale` move vertices only, so scale each particle's `r` separately.
 - **Treat `Sp3dPhysics` units as application-defined**: keep `mass`, `velocity`, `angularVelocity`, `force`, `torque`, and time step mutually consistent. `force` and `torque` are per-timestep scratch buffers (zero, accumulate, integrate, zero).
 - **Use `CloneableFile` for undo/redo**: `Sp3dObj` extends `CloneableFile` (`package:file_state_manager`); call `obj.clone()` or `obj.deepCopy()` whenever an independent snapshot is required.
 - **Use companion packages when appropriate**: `simple_3d_renderer` for rendering, `util_simple_3d` for primitive mesh generation, `file_state_manager` for undo/redo stacks, and `convert_simple_3d` for format conversion.

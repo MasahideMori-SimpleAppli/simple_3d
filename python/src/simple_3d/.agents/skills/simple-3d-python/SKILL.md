@@ -35,7 +35,7 @@ Use the `simple-3d` Python package (`from simple_3d import ...`, Python >= 3.12,
 - **Deduplicate materials when building meshes**: use `obj.add_material_if_needed(material)` instead of `add_materials` to reuse identical materials by content equality.
 - **Clean up after deletions**: call `obj.cleaning()` after removing fragments or faces to drop unused vertices, materials, and images and compact all internal indices in place.
 - **Extract sub-objects cleanly**: use `obj.clone_part(target_fragments)` to create a self-contained `Sp3dObj` with remapped vertex, material, and image indices.
-- **Use particles for large atom/point simulations**: set `Sp3dFragment([Sp3dFace([vertex_idx], mat_idx)], is_particle=True, r=radius)` so each particle needs only one vertex in memory and on disk.
+- **Use particles for large atom/point simulations**: set `Sp3dFragment([Sp3dFace([vertex_idx], mat_idx)], is_particle=True, r=radius)` so each particle needs only one vertex in memory and on disk. `resize` and `scale` move vertices only, so scale each particle's `r` separately.
 - **Treat `Sp3dPhysics` units as application-defined**: keep `mass`, `velocity`, `angular_velocity`, `force`, `torque`, and time step mutually consistent. `force` and `torque` are per-timestep scratch buffers (zero, accumulate, integrate, zero).
 - **Use `to_dict()` / `from_dict()` for `.sp3d` exchange with Dart**: Python methods are snake_case, while `to_dict()` emits camelCase JSON identical to Dart `simple_3d` v22. `from_dict()` automatically detects v21/v22 (camelCase), v15 int colors, and legacy `<= v20` (snake_case) payloads.
 

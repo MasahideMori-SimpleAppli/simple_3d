@@ -27,12 +27,12 @@ Sp3dObj(
 
 - `deep_copy() -> Sp3dObj` / `clone() -> Sp3dObj`: full deep copy including nested `option` dicts and `images`.
 - `to_dict() -> dict[str, Any]` / `Sp3dObj.from_dict(src) -> Sp3dObj`: current camelCase JSON format (v21+; `from_dict` auto-dispatches `version <= 20` or non-integer versions to `Sp3dObj.from_dict_v14`).
-- `to_dict_v14() -> dict[str, Any]` / `Sp3dObj.from_dict_v14(src) -> Sp3dObj`: legacy snake_case compatibility format (`version = "20"`).
+- `to_dict_v14() -> dict[str, Any]` / `Sp3dObj.from_dict_v14(src) -> Sp3dObj`: legacy snake_case compatibility format (`version = "20"`). `force` and `torque` of `Sp3dPhysics` are not written.
 - `move(v: Sp3dV3D) -> Sp3dObj`: translates all vertices in place (safe even if `v` is one of `vertices`).
 - `rotate(nor_axis: Sp3dV3D, radian: float) -> Sp3dObj`: rotates all vertices around the origin.
 - `rotate_in_place(nor_axis: Sp3dV3D, radian: float) -> Sp3dObj`: rotates all vertices around `get_center()`.
 - `rotate_by(center: Sp3dV3D, nor_axis: Sp3dV3D, radian: float) -> Sp3dObj`: rotates all vertices around `center`.
-- `resize(mag: float) -> Sp3dObj`: scales all vertices relative to `get_center()`.
+- `resize(mag: float) -> Sp3dObj`: scales all vertices relative to `get_center()`; particle radii (`r`) do not change.
 - `get_center() -> Sp3dV3D`: mean of `vertices` (`Sp3dV3D.zero()` if empty).
 - `merge(other: Sp3dObj) -> Sp3dObj`: deep-copies `other`, offsets its indices, and appends its elements to `self` (preserves `self` metadata).
 - `reverse() -> None` / `reversed() -> Sp3dObj`: reverses face winding across all fragments.
@@ -65,7 +65,7 @@ Sp3dFragment(
 - `rotate(parent: Sp3dObj, nor_axis: Sp3dV3D, radian: float) -> Sp3dFragment`
 - `rotate_in_place(parent: Sp3dObj, nor_axis: Sp3dV3D, radian: float) -> Sp3dFragment`
 - `rotate_by(center: Sp3dV3D, parent: Sp3dObj, nor_axis: Sp3dV3D, radian: float) -> Sp3dFragment`
-- `scale(bp: Sp3dV3D, parent: Sp3dObj, mag: float) -> Sp3dFragment`
+- `scale(bp: Sp3dV3D, parent: Sp3dObj, mag: float) -> Sp3dFragment`: scales vertices relative to `bp`; `r` does not change.
 - `get_center(parent: Sp3dObj) -> Sp3dV3D`: mean of unique vertices referenced by this fragment.
 - `reverse() -> None` / `reversed() -> Sp3dFragment`
 - `get_unique_vertices_indexes() -> list[int]` / `get_unique_material_indexes() -> list[int]`: deduplicated in first-appearance order.

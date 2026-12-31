@@ -197,8 +197,13 @@ For compatibility with older versions (≤ v20, snake_case keys), use `to_dict_v
 
 ## Agent Skills
 
-An Agent Skill for AI coding assistants is provided under `skills/simple-3d-python/` (following the open Agent Skills `SKILL.md` specification).
-You can install it into your project's agent skills directory (such as `.agents/skills/` or `.claude/skills/`) or reference it with a skills CLI such as `npx skills add`.
+The Agent Skill for AI coding assistants ([simple-3d-python](https://github.com/MasahideMori-SimpleAppli/simple_3d/tree/main/python/src/simple_3d/.agents/skills/simple-3d-python)) is included in this package. Run this in your project to install it:
+
+```bash
+uvx library-skills --claude --skill simple-3d-python
+```
+
+`--claude` is for Claude Code. You can omit it for other assistants.
 
 ## License
 

@@ -30,6 +30,7 @@
       `Map<dynamic, dynamic>` in the copy.
 * `Sp3dMaterial` equality now compares the contents of the maps, lists, and sets nested in `option`.
 * Fixed `Sp3dObj.fromDict` and `Sp3dObj.fromDictV14`, which threw an error if `version` was null or a number.
+* Added an Agent Skill for AI coding assistants (`skills/simple-3d-dart`).
 * This package has moved to the `dart` directory of the repository, which now also contains the Python version.
 
 ## 17.3.1

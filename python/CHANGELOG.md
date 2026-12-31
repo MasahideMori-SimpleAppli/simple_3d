@@ -28,6 +28,7 @@
 
 ### Added
 - `Sp3dObj`: `from_dict_v14` is now public.
+- An Agent Skill for AI coding assistants (`simple-3d-python`), included in the package.
 
 ### Changed
 - `Sp3dFace`: `get_center` and the rotation center of `rotate_in_place` are now the average of the unique vertices,

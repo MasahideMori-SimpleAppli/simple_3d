@@ -26,12 +26,12 @@ Sp3dObj(
 
 - `Sp3dObj clone()` / `Sp3dObj deepCopy()`: full deep copy including nested `option` maps and `images`.
 - `Map<String, dynamic> toDict()` / `factory Sp3dObj.fromDict(Map<String, dynamic> src)`: current camelCase JSON format (v21+; `fromDict` auto-dispatches `version <= 20` to `Sp3dObj.fromDictV14`).
-- `Map<String, dynamic> toDictV14()` / `Sp3dObj.fromDictV14(Map<String, dynamic> src)`: legacy snake_case compatibility format (`version = '20'`).
+- `Map<String, dynamic> toDictV14()` / `Sp3dObj.fromDictV14(Map<String, dynamic> src)`: legacy snake_case compatibility format (`version = '20'`). `force` and `torque` of `Sp3dPhysics` are not written.
 - `Sp3dObj move(Sp3dV3D v)`: translates all vertices in place (safe even if `v` is one of `vertices`).
 - `Sp3dObj rotate(Sp3dV3D norAxis, double radian)`: rotates all vertices around the origin.
 - `Sp3dObj rotateInPlace(Sp3dV3D norAxis, double radian)`: rotates all vertices around `getCenter()`.
 - `Sp3dObj rotateBy(Sp3dV3D center, Sp3dV3D norAxis, double radian)`: rotates all vertices around `center`.
-- `Sp3dObj resize(double mag)`: scales all vertices relative to `getCenter()`.
+- `Sp3dObj resize(double mag)`: scales all vertices relative to `getCenter()`; particle radii (`r`) do not change.
 - `Sp3dV3D getCenter()`: mean of `vertices` (`Sp3dV3D.zero()` if empty).
 - `Sp3dObj merge(Sp3dObj other)`: deep-copies `other`, offsets its indices, and appends its elements to `this` (preserves `this` metadata).
 - `void reverse()` / `Sp3dObj reversed()`: reverses face winding across all fragments.
@@ -64,7 +64,7 @@ Sp3dFragment(
 - `Sp3dFragment rotate(Sp3dObj parent, Sp3dV3D norAxis, double radian)`
 - `Sp3dFragment rotateInPlace(Sp3dObj parent, Sp3dV3D norAxis, double radian)`
 - `Sp3dFragment rotateBy(Sp3dV3D center, Sp3dObj parent, Sp3dV3D norAxis, double radian)`
-- `Sp3dFragment scale(Sp3dV3D bp, Sp3dObj parent, double mag)`
+- `Sp3dFragment scale(Sp3dV3D bp, Sp3dObj parent, double mag)`: scales vertices relative to `bp`; `r` does not change.
 - `Sp3dV3D getCenter(Sp3dObj parent)`: mean of unique vertices referenced by this fragment.
 - `void reverse()` / `Sp3dFragment reversed()`
 - `List<int> getUniqueVerticesIndexes()` / `List<int> getUniqueMaterialIndexes()`: deduplicated in first-appearance order.

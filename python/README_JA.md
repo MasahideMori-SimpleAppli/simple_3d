@@ -196,8 +196,13 @@ Simple 3D Format
 
 ## Agent Skills
 
-AI コーディングアシスタント向けの Agent Skill を `skills/simple-3d-python/` 配下に同梱しています（Agent Skills 仕様の `SKILL.md` 形式）。
-プロジェクトのスキルディレクトリ（`.agents/skills/` や `.claude/skills/` など）へ配置するか、`npx skills add` 等の対応ツールから取り込んで利用できます。
+AI コーディングアシスタント向けの Agent Skill（[simple-3d-python](https://github.com/MasahideMori-SimpleAppli/simple_3d/tree/main/python/src/simple_3d/.agents/skills/simple-3d-python)）を、このパッケージに同梱しています。プロジェクトで次のコマンドを実行すると取り込めます。
+
+```bash
+uvx library-skills --claude --skill simple-3d-python
+```
+
+`--claude` は Claude Code 用です。ほかのアシスタントでは省略できます。
 
 ## ライセンス
 

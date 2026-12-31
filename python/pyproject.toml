@@ -26,5 +26,8 @@ where = ["src"]
 [tool.setuptools.package-dir]
 "" = "src"
 
+[tool.setuptools.package-data]
+simple_3d = [".agents/skills/**/*"]
+
 [project.urls]
 Homepage = "https://github.com/MasahideMori-SimpleAppli/simple_3d/tree/main/python"
