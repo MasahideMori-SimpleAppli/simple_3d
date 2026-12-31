@@ -193,9 +193,11 @@ class Sp3dV3D {
 
   /// (en)Return the radian between vector A and vector B.
   /// When converting to degrees, degrees = radian*180/pi.
+  /// If either vector has zero length, 0 is returned.
   ///
   /// (ja)２つのベクトルの成す角（ラジアン）を返します。
   /// 度に変換する場合は degrees = radian*180/pi です。
+  /// いずれかの長さが0の場合は 0 を返します。
   static double angle(Sp3dV3D a, Sp3dV3D b) {
     final double lenA = a.len();
     final double lenB = b.len();
@@ -209,9 +211,11 @@ class Sp3dV3D {
 
   /// (en)Return the radian between vector A and vector B.
   /// When converting to degrees, degrees = radian*180/pi.
+  /// If either vector has zero length, 0 is returned.
   ///
   /// (ja)２つのベクトルの成す角（ラジアン）を返します。
   /// 度に変換する場合は degrees = radian*180/pi です。
+  /// いずれかの長さが0の場合は 0 を返します。
   double angleTo(Sp3dV3D other) {
     return angle(this, other);
   }
@@ -290,7 +294,7 @@ class Sp3dV3D {
   ///   v_proj = v − (v·n̂) n̂
   ///
   /// The normal does not need to be normalized.
-  /// If the normal has zero length, this vector is returned unchanged.
+  /// If the normal has zero length, a copy of this vector is returned.
   ///
   /// (ja) このベクトルを、指定した法線normalで定義される平面へ
   /// 射影したベクトルを返します。
@@ -299,7 +303,7 @@ class Sp3dV3D {
   ///   v_proj = v − (v·n̂) n̂
   ///
   /// normalは正規化されている必要はありません。
-  /// normalの長さが0の場合は、このベクトルをそのまま返します。
+  /// normalの長さが0の場合は、このベクトルのコピーを返します。
   ///
   /// * [normal] : plane normal defining the projection plane (it will be normalized internally).
   Sp3dV3D projectOnPlane(Sp3dV3D normal) {
@@ -519,8 +523,10 @@ class Sp3dV3D {
   }
 
   /// (en)Return the averaged vector.
+  /// If the list is empty, a zero vector is returned.
   ///
   /// (ja)平均したベクトルを返します。
+  /// リストが空の場合はゼロベクトルを返します。
   static Sp3dV3D ave(List<Sp3dV3D> v) {
     if (v.isEmpty) {
       return Sp3dV3D.zero();

@@ -138,8 +138,10 @@ class Sp3dFragment {
   /// * [parent] : parent obj.
   /// * [v] : vector.
   Sp3dFragment move(Sp3dObj parent, Sp3dV3D v) {
+    // vが対象の頂点自身でも移動量が変わらないようにコピーする。
+    final Sp3dV3D d = v.deepCopy();
     for (int i in getUniqueVerticesIndexes()) {
-      parent.vertices[i].add(v);
+      parent.vertices[i].add(d);
     }
     return this;
   }
@@ -205,6 +207,13 @@ class Sp3dFragment {
     return this;
   }
 
+  /// (en)Gets the vertices used by this fragment without duplicates.
+  /// The returned vectors are references to the vertices of the parent obj.
+  ///
+  /// (ja)このフラグメントが使用する頂点を重複なしで取得します。
+  /// 戻り値のベクトルは、親オブジェクトの頂点への参照です。
+  ///
+  /// * [parent] : parent obj.
   List<Sp3dV3D> _getUniqueVertices(Sp3dObj parent) {
     return [
       for (int i in getUniqueVerticesIndexes()) parent.vertices[i],

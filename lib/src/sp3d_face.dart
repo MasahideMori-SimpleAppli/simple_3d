@@ -134,8 +134,10 @@ class Sp3dFace {
   /// * [parent] : parent obj.
   /// * [v] : vector.
   Sp3dFace move(Sp3dObj parent, Sp3dV3D v) {
-    for (int i in vertexIndexList) {
-      parent.vertices[i].add(v);
+    // vが対象の頂点自身でも移動量が変わらないようにコピーする。
+    final Sp3dV3D d = v.deepCopy();
+    for (int i in vertexIndexList.toSet()) {
+      parent.vertices[i].add(d);
     }
     return this;
   }
@@ -148,7 +150,7 @@ class Sp3dFace {
   /// * [norAxis] : normalized rotate axis vector.
   /// * [radian] : radian = degree * pi / 180.
   Sp3dFace rotate(Sp3dObj parent, Sp3dV3D norAxis, double radian) {
-    for (int i in vertexIndexList) {
+    for (int i in vertexIndexList.toSet()) {
       parent.vertices[i].rotate(norAxis, radian);
     }
     return this;

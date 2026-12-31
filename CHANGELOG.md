@@ -1,3 +1,28 @@
+## 17.3.2
+
+* Fixed `Sp3dObj.addImages`, which appended to the argument list instead of this object
+  and never finished when a non-empty list was passed.
+* Fixed `Sp3dObj.cleaning`, which could shift `imageIndex` multiple times when a material
+  was shared by multiple faces.
+* Fixed `move`, `rotate`, `rotateInPlace`, `rotateBy`, and `scale` of `Sp3dFragment`, which
+  transformed vertices shared by multiple faces more than once.
+    * `Sp3dFragment.getCenter` and the rotation center of `rotateInPlace` are now the average of
+      the unique vertices, so the result changes for fragments with shared vertices.
+* Fixed `Sp3dMaterial.copyWith`, which dropped `option` when it was omitted.
+* Fixed `Sp3dObj.fromDict`, which could not correctly restore the material colors of data saved
+  with version 15.
+* Fixed `Sp3dV3D.angle`, `angleTo`, and `angleOnPlane`, which could return NaN due to rounding errors.
+    * `angle` and `angleTo` now return 0 if either vector has zero length.
+* `Sp3dV3D.ave` now returns a zero vector instead of NaN for an empty list.
+* `Sp3dV3D.projectOnPlane` now returns a copy instead of the same instance when the normal has
+  zero length.
+* Fixed `Sp3dObj.addVertices` and `Sp3dObj.addMaterials`, which never finished when this object's
+  own non-empty list was passed.
+* Fixed `move`, `rotate`, `rotateInPlace`, and `rotateBy` of `Sp3dFace`, which transformed a vertex
+  more than once when its index was duplicated in the face.
+* Fixed `move` of `Sp3dObj`, `Sp3dFragment`, and `Sp3dFace`, where the movement amount changed
+  partway through when one of the target vertices was passed as the argument.
+
 ## 17.3.1
 
 * Fixed a type error in `fromDict` / `fromDictV14` where JSON-decoded integer values

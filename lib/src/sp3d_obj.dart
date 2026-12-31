@@ -220,8 +220,10 @@ class Sp3dObj extends CloneableFile {
   ///
   /// * [v] : vector.
   Sp3dObj move(Sp3dV3D v) {
+    // vがこのオブジェクトの頂点自身でも移動量が変わらないようにコピーする。
+    final Sp3dV3D d = v.deepCopy();
     for (Sp3dV3D i in vertices) {
-      i.add(v);
+      i.add(d);
     }
     return this;
   }
@@ -365,8 +367,9 @@ class Sp3dObj extends CloneableFile {
   ///
   List<int> addVertices(List<Sp3dV3D> v) {
     final int nowLen = vertices.length;
+    final int addLen = v.length;
     List<int> r = [];
-    for (int i = 0; i < v.length; i++) {
+    for (int i = 0; i < addLen; i++) {
       vertices.add(v[i]);
       r.add(nowLen + i);
     }
@@ -383,8 +386,9 @@ class Sp3dObj extends CloneableFile {
   ///
   List<int> addMaterials(List<Sp3dMaterial> m) {
     final int nowLen = materials.length;
+    final int addLen = m.length;
     List<int> r = [];
-    for (int i = 0; i < m.length; i++) {
+    for (int i = 0; i < addLen; i++) {
       materials.add(m[i]);
       r.add(nowLen + i);
     }
