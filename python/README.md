@@ -1,7 +1,7 @@
 # simple-3d
 
 (en) This is the English README.  
-(ja) 日本語版は[こちら](https://github.com/MasahideMori-SimpleAppli/simple_3d_py/blob/main/README_JA.md)です。
+(ja) 日本語版は[こちら](https://github.com/MasahideMori-SimpleAppli/simple_3d/blob/main/python/README_JA.md)です。
 
 ## Overview
 

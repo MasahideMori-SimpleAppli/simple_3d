@@ -22,6 +22,7 @@
   more than once when its index was duplicated in the face.
 * Fixed `move` of `Sp3dObj`, `Sp3dFragment`, and `Sp3dFace`, where the movement amount changed
   partway through when one of the target vertices was passed as the argument.
+* This package has moved to the `dart` directory of the repository, which now also contains the Python version.
 
 ## 17.3.1
 

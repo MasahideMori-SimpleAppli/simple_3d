@@ -27,4 +27,4 @@ where = ["src"]
 "" = "src"
 
 [project.urls]
-Homepage = "https://github.com/MasahideMori-SimpleAppli/simple_3d_py"
+Homepage = "https://github.com/MasahideMori-SimpleAppli/simple_3d/tree/main/python"
