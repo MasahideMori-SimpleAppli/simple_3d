@@ -1,4 +1,4 @@
-## 18.0.0
+## 18.0.0 - 2027-01-01
 
 * Fixed `Sp3dObj.addImages`, which appended to the argument list instead of this object
   and never finished when a non-empty list was passed.
