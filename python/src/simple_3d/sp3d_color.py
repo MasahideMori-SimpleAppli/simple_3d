@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import math
+
 
 class Sp3dColor:
     """ARGB color with float components in the range [0.0, 1.0].
@@ -56,12 +58,13 @@ class Sp3dColor:
         -------
         tuple of int
             ``(a, r, g, b)`` each rounded to the nearest integer in [0, 255].
+            Halves are rounded up, as in the Dart version.
         """
         return (
-            round(self.a * 255),
-            round(self.r * 255),
-            round(self.g * 255),
-            round(self.b * 255),
+            math.floor(self.a * 255 + 0.5),
+            math.floor(self.r * 255 + 0.5),
+            math.floor(self.g * 255 + 0.5),
+            math.floor(self.b * 255 + 0.5),
         )
 
     def deep_copy(self) -> Sp3dColor:

@@ -1,8 +1,8 @@
 # coding: utf-8
 """
-Runs the tests of both packages. It works on Windows, macOS and Linux.
+Runs the tests of both packages, and compares their results. It works on Windows, macOS and Linux.
 
-    python check.py [python] [dart]
+    python check.py [python] [dart] [cross]
 
 Without arguments, it runs everything. The Python package and pytest must be installed in the venv in use
 (pip install -e "python[dev]"), and the flutter command must be on PATH.
@@ -23,8 +23,8 @@ def run(name, command):
 
 def main(parts):
     """Runs the tests of the specified packages, and returns the exit code."""
-    parts = parts or {"python", "dart"}
-    if parts - {"python", "dart"}:
+    parts = parts or {"python", "dart", "cross"}
+    if parts - {"python", "dart", "cross"}:
         sys.exit(__doc__)
     results = {}
     if "python" in parts:
@@ -34,6 +34,8 @@ def main(parts):
         if flutter is None:
             sys.exit("The flutter command was not found.")
         results["dart"] = run("dart", [flutter, "test"])
+    if "cross" in parts:
+        results["cross"] = run("cross", [sys.executable, "-X", "utf8", "compare.py"])
     print("\n".join(f"{'OK    ' if ok else 'FAILED'} {name}" for name, ok in results.items()))
     return int(not all(results.values()))
 

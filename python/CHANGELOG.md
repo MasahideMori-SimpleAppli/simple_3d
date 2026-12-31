@@ -15,6 +15,9 @@
 - `Sp3dObj`, `Sp3dFragment`, `Sp3dFace`: the movement amount of `move` changed partway through when one of the
   target vertices was passed as the argument.
 - `Sp3dV3D`: `angle`, `angle_to`, and `angle_on_plane` could raise `ValueError` due to rounding errors.
+- `Sp3dColor`: `to_argb_int` rounded halves to the nearest even number, unlike the Dart version.
+- `Sp3dFragment`: `get_unique_vertices_indexes` and `get_unique_material_indexes` did not keep the order of
+  appearance, so the order of the vertices and materials of `Sp3dObj.clone_part` could differ from the Dart version.
 
 ### Changed
 - `Sp3dV3D`: `angle` and `angle_to` now return `0` if either vector has zero length, and `ave` returns a zero

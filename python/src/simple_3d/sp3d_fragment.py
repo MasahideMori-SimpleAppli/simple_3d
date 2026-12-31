@@ -405,11 +405,12 @@ class Sp3dFragment:
         Returns
         -------
         list of int
-            Unique vertex indices referenced by all faces in this fragment.
+            Unique vertex indices referenced by all faces in this fragment,
+            in the order in which they first appear.
         """
-        seen: set[int] = set()
+        seen: dict[int, None] = {}
         for face in self.faces:
-            seen.update(face.vertex_index_list)
+            seen.update(dict.fromkeys(face.vertex_index_list))
         return list(seen)
 
     def get_unique_material_indexes(self) -> list[int]:
@@ -418,13 +419,14 @@ class Sp3dFragment:
         Returns
         -------
         list of int
-            Unique material indices referenced by all faces in this fragment.
+            Unique material indices referenced by all faces in this fragment,
+            in the order in which they first appear.
             Faces with ``material_index`` of ``None`` are excluded.
         """
-        seen: set[int] = set()
+        seen: dict[int, None] = {}
         for face in self.faces:
             if face.material_index is not None:
-                seen.add(face.material_index)
+                seen[face.material_index] = None
         return list(seen)
 
     def update_vertices_indexes(self, update_map: dict[int, int]) -> None:
