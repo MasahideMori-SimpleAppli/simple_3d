@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
@@ -66,13 +67,13 @@ class Sp3dPhysics:
         others: dict[str, Any] | None = None,
     ) -> None:
         self.is_locked = is_locked
-        self.mass = mass
-        self.speed = speed
+        self.mass = float(mass) if mass is not None else None
+        self.speed = float(speed) if speed is not None else None
         self.direction = direction
         self.velocity = velocity
         self.rotate_axis = rotate_axis
-        self.angular_velocity = angular_velocity
-        self.angle = angle
+        self.angular_velocity = float(angular_velocity) if angular_velocity is not None else None
+        self.angle = float(angle) if angle is not None else None
         self.name = name
         self.force = force
         self.torque = torque
@@ -98,7 +99,7 @@ class Sp3dPhysics:
             name=self.name,
             force=self.force.deep_copy() if self.force is not None else None,
             torque=self.torque.deep_copy() if self.torque is not None else None,
-            others=dict(self.others) if self.others is not None else None,
+            others=copy.deepcopy(self.others) if self.others is not None else None,
         )
 
     # ------------------------------------------------------------------
@@ -148,17 +149,17 @@ class Sp3dPhysics:
 
         return cls(
             is_locked=src["isLocked"],
-            mass=float(src["mass"]) if src["mass"] is not None else None,
-            speed=float(src["speed"]) if src["speed"] is not None else None,
+            mass=float(src["mass"]) if src.get("mass") is not None else None,
+            speed=float(src["speed"]) if src.get("speed") is not None else None,
             direction=Sp3dV3D.from_dict(src["direction"]) if src.get("direction") is not None else None,
             velocity=Sp3dV3D.from_dict(src["velocity"]) if src.get("velocity") is not None else None,
             rotate_axis=Sp3dV3D.from_dict(src["rotateAxis"]) if src.get("rotateAxis") is not None else None,
-            angular_velocity=float(src["angularVelocity"]) if src["angularVelocity"] is not None else None,
-            angle=float(src["angle"]) if src["angle"] is not None else None,
-            name=src["name"],
+            angular_velocity=float(src["angularVelocity"]) if src.get("angularVelocity") is not None else None,
+            angle=float(src["angle"]) if src.get("angle") is not None else None,
+            name=src.get("name"),
             force=Sp3dV3D.from_dict(src["force"]) if src.get("force") is not None else None,
             torque=Sp3dV3D.from_dict(src["torque"]) if src.get("torque") is not None else None,
-            others=src["others"],
+            others=src.get("others"),
         )
 
     def to_dict_v14(self) -> dict[str, Any]:

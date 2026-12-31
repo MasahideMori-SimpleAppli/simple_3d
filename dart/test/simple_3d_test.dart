@@ -1108,4 +1108,118 @@ void main() {
       true,
     );
   });
+
+  test('Sp3dMaterial deep equality and hashCode with nested option', () {
+    final m1 = Sp3dMaterial(
+      Colors.black,
+      true,
+      1,
+      Colors.white,
+      option: {
+        'tags': ['a', 'b'],
+        'meta': {
+          'z': 1,
+          'a': [2, 3],
+        },
+      },
+    );
+    final m2 = Sp3dMaterial(
+      Colors.black,
+      true,
+      1,
+      Colors.white,
+      option: {
+        'meta': {
+          'a': [2, 3],
+          'z': 1,
+        },
+        'tags': ['a', 'b'],
+      },
+    );
+    final m3 = Sp3dMaterial(
+      Colors.black,
+      true,
+      1,
+      Colors.white,
+      option: {
+        'tags': ['a', 'c'],
+        'meta': {
+          'z': 1,
+          'a': [2, 3],
+        },
+      },
+    );
+    expect(m1 == m2, true);
+    expect(m1.hashCode, m2.hashCode);
+    expect(m1 == m3, false);
+
+    final obj = Sp3dObj([], [], [m1], []);
+    expect(obj.addMaterialIfNeeded(m2), 0);
+    expect(obj.materials.length, 1);
+    expect(obj.addMaterialIfNeeded(m3), 1);
+    expect(obj.materials.length, 2);
+  });
+
+  test('deepCopy isolates nested option and others maps', () {
+    final obj = Sp3dObj(
+      [Sp3dV3D(0, 0, 0)],
+      [
+        Sp3dFragment(
+          [
+            Sp3dFace([0], 0),
+          ],
+          option: {
+            'nested': [1, 2],
+          },
+        ),
+      ],
+      [
+        Sp3dMaterial(
+          Colors.black,
+          true,
+          1,
+          Colors.white,
+          option: {
+            'nested': {
+              'a': [1],
+            },
+          },
+        ),
+      ],
+      [],
+      physics: Sp3dPhysics(others: {
+        'nested': [10],
+      }),
+      option: {
+        'nested': {
+          'k': [100],
+        },
+      },
+    );
+    final copied = obj.deepCopy();
+    (copied.option!['nested']['k'] as List).add(200);
+    (copied.physics!.others!['nested'] as List).add(20);
+    (copied.fragments[0].option!['nested'] as List).add(3);
+    (copied.materials[0].option!['nested']['a'] as List).add(2);
+
+    expect(obj.option!['nested']['k'], [100]);
+    expect(obj.physics!.others!['nested'], [10]);
+    expect(obj.fragments[0].option!['nested'], [1, 2]);
+    expect(obj.materials[0].option!['nested']['a'], [1]);
+
+    final matCopy = obj.materials[0].copyWith(name: 'changed');
+    (matCopy.option!['nested']['a'] as List).add(99);
+    expect(obj.materials[0].option!['nested']['a'], [1]);
+  });
+
+  test('Sp3dFace getCenter deduplicates repeated vertex indexes', () {
+    final obj = Sp3dObj(
+      [Sp3dV3D(0, 0, 0), Sp3dV3D(2, 0, 0)],
+      [],
+      [],
+      [],
+    );
+    final face = Sp3dFace([0, 0, 1], null);
+    expect(face.getCenter(obj).equals(Sp3dV3D(1, 0, 0), 1e-6), true);
+  });
 }

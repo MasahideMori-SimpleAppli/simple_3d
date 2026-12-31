@@ -199,7 +199,9 @@ class Sp3dFace {
   ///
   /// * [parent] : parent obj.
   Sp3dV3D getCenter(Sp3dObj parent) {
-    return Sp3dV3D.ave(getVertices(parent));
+    return Sp3dV3D.ave([
+      for (int i in vertexIndexList.toSet()) parent.vertices[i],
+    ]);
   }
 
   /// (en) Updates the vertex indexes.

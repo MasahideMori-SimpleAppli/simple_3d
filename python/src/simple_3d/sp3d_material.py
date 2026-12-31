@@ -1,8 +1,28 @@
 from __future__ import annotations
 
+import copy
 from typing import Any
 
 from .sp3d_color import Sp3dColor
+
+
+def _freeze_option_value(value: Any) -> Any:
+    """Convert JSON-like nested containers into hashable tuples."""
+    if isinstance(value, dict):
+        return (
+            dict,
+            tuple(
+                (k, _freeze_option_value(v))
+                for k, v in sorted(value.items(), key=lambda kv: (type(kv[0]).__name__, str(kv[0])))
+            ),
+        )
+    if isinstance(value, list):
+        return (list, tuple(_freeze_option_value(v) for v in value))
+    if isinstance(value, tuple):
+        return (tuple, tuple(_freeze_option_value(v) for v in value))
+    if isinstance(value, set):
+        return (set, frozenset(_freeze_option_value(v) for v in value))
+    return value
 
 
 class Sp3dMaterial:
@@ -87,7 +107,7 @@ class Sp3dMaterial:
             image_index=self.image_index,
             texture_coordinates=tc,
             name=self.name,
-            option=dict(self.option) if self.option is not None else None,
+            option=copy.deepcopy(self.option) if self.option is not None else None,
         )
 
     def copy_with(
@@ -138,7 +158,7 @@ class Sp3dMaterial:
             image_index=image_index if image_index is not None else self.image_index,
             texture_coordinates=tc,
             name=name if name is not None else self.name,
-            option=option if option is not None else (dict(self.option) if self.option is not None else None),
+            option=option if option is not None else (copy.deepcopy(self.option) if self.option is not None else None),
         )
 
     # ------------------------------------------------------------------
@@ -216,7 +236,7 @@ class Sp3dMaterial:
         tc: list[tuple[float, float]] | None = None
         if src.get("textureCoordinates") is not None:
             coords = src["textureCoordinates"]
-            tc = [(coords[i], coords[i + 1]) for i in range(0, len(coords), 2)]
+            tc = [(float(coords[i]), float(coords[i + 1])) for i in range(0, len(coords) - 1, 2)]
 
         return cls(
             bg,
@@ -283,7 +303,7 @@ class Sp3dMaterial:
         tc: list[tuple[float, float]] | None = None
         if src.get("texture_coordinates") is not None:
             coords = src["texture_coordinates"]
-            tc = [(coords[i], coords[i + 1]) for i in range(0, len(coords), 2)]
+            tc = [(float(coords[i]), float(coords[i + 1])) for i in range(0, len(coords) - 1, 2)]
 
         return cls(
             bg,
@@ -333,6 +353,10 @@ class Sp3dMaterial:
         )
 
     def __hash__(self) -> int:
-        tc_key = tuple(self.texture_coordinates) if self.texture_coordinates is not None else None
-        opt_key = tuple(sorted(self.option.items())) if self.option is not None else None
+        tc_key = (
+            tuple((float(dx), float(dy)) for dx, dy in self.texture_coordinates)
+            if self.texture_coordinates is not None
+            else None
+        )
+        opt_key = _freeze_option_value(self.option) if self.option is not None else None
         return hash((self.bg, self.is_fill, self.stroke_width, self.stroke_color, self.image_index, tc_key, self.name, opt_key))

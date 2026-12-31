@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:file_state_manager/file_state_manager.dart';
 import 'package:simple_3d/src/sp3d_fragment_list.dart';
 import 'package:simple_3d/src/sp3d_material_list.dart';
+import 'package:simple_3d/src/sp3d_option_util.dart';
 import 'package:simple_3d/src/sp3d_v3d_list.dart';
 import 'package:simple_3d/simple_3d.dart';
 
@@ -88,7 +89,7 @@ class Sp3dObj extends CloneableFile {
         name: name,
         author: author,
         physics: physics?.deepCopy(),
-        option: option != null ? {...option!} : null,
+        option: option != null ? deepCopyOptionMap(option!) : null,
         layerNum: layerNum,
         drawMode: drawMode);
   }
@@ -96,7 +97,7 @@ class Sp3dObj extends CloneableFile {
   /// Restore this object from the dictionary.
   /// * [src] : A dictionary made with toDict of this class.
   factory Sp3dObj.fromDict(Map<String, dynamic> src) {
-    if ((int.tryParse(src['version']) ?? 0) <= 20) {
+    if ((int.tryParse(src['version']?.toString() ?? '') ?? 0) <= 20) {
       return Sp3dObj.fromDictV14(src);
     } else {
       List<Uint8List> imgs = [];

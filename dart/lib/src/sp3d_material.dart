@@ -1,6 +1,6 @@
 import 'dart:ui';
 import 'package:file_state_manager/file_state_manager.dart';
-import 'package:flutter/foundation.dart';
+import 'package:simple_3d/src/sp3d_option_util.dart';
 
 ///
 /// (en) Flutter implementation of Sp3dMaterial.
@@ -57,7 +57,7 @@ class Sp3dMaterial {
         imageIndex: imageIndex,
         textureCoordinates: tCoord,
         name: name,
-        option: option != null ? {...option!} : null);
+        option: option != null ? deepCopyOptionMap(option!) : null);
   }
 
   /// Creates a copy with only the specified values rewritten.
@@ -106,7 +106,8 @@ class Sp3dMaterial {
         imageIndex: imageIndex ?? this.imageIndex,
         textureCoordinates: textureCoordinates ?? tCoord,
         name: name ?? this.name,
-        option: option ?? (this.option != null ? {...this.option!} : null));
+        option: option ??
+            (this.option != null ? deepCopyOptionMap(this.option!) : null));
   }
 
   /// Convert the object to a dictionary.
@@ -321,7 +322,7 @@ class Sp3dMaterial {
         imageIndex == other.imageIndex &&
         _checkTextureCoordinates(other) &&
         name == other.name &&
-        mapEquals(option, other.option);
+        deepEqualsOptionMap(option, other.option);
   }
 
   @override

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import copy
 from typing import TYPE_CHECKING, Any
 
 from .sp3d_face import Sp3dFace
@@ -77,7 +78,7 @@ class Sp3dFragment:
             physics=self.physics.deep_copy() if self.physics is not None else None,
             is_touchable=self.is_touchable,
             name=self.name,
-            option=dict(self.option) if self.option is not None else None,
+            option=copy.deepcopy(self.option) if self.option is not None else None,
         )
 
     # ------------------------------------------------------------------

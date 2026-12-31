@@ -56,7 +56,8 @@ def make_obj(r):
     materials = [Sp3dMaterial(color(), r.random() < 0.5, r.uniform(0, 3), color(),
                               image_index=r.randrange(len(images)) if images and r.random() < 0.7 else None,
                               texture_coordinates=[(0.0, 0.5), (1.0, 2.0), (3.0, 4.5)] if r.random() < 0.3 else None,
-                              name=r.choice([None, "m"]), option=r.choice([None, {"a": 1}]))
+                              name=r.choice([None, "m"]),
+                              option=r.choice([None, {"a": 1}, {"a": [1, {"x": 2}]}]))
                  for _ in range(r.randrange(1, 5))]
     vertices = [Sp3dV3D(*vec(r)) for _ in range(r.randrange(4, 10))]
     faces = lambda least: [Sp3dFace([r.randrange(len(vertices)) for _ in range(r.randrange(1, 6))],

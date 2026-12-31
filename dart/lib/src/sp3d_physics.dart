@@ -1,3 +1,4 @@
+import 'package:simple_3d/src/sp3d_option_util.dart';
 import 'package:simple_3d/src/sp3d_v3d.dart';
 
 ///
@@ -92,7 +93,7 @@ class Sp3dPhysics {
       name: name,
       force: force?.deepCopy(),
       torque: torque?.deepCopy(),
-      others: others != null ? {...others!} : null,
+      others: others != null ? deepCopyOptionMap(others!) : null,
     );
   }
 

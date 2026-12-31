@@ -317,3 +317,44 @@ def test_to_dict_v14_from_dict_v14():
 def test_json_serializable():
     v = Sp3dV3D(1.0, 2.0, 3.0)
     json.dumps(v.to_dict())  # must not raise
+
+
+# ---------------------------------------------------------------------------
+# Edge cases (v17.3.2+)
+# ---------------------------------------------------------------------------
+
+def test_project_on_plane_zero_normal_returns_copy():
+    v = Sp3dV3D(1, 2, 3)
+    p = v.project_on_plane(Sp3dV3D.zero())
+    assert p == v
+    assert p is not v
+    p.add(Sp3dV3D(10, 0, 0))
+    assert v == Sp3dV3D(1, 2, 3)
+
+
+def test_angle_identical_opposite_and_zero():
+    v = Sp3dV3D(1, 1, 1)
+    same = Sp3dV3D.angle(v, v)
+    assert not math.isnan(same)
+    assert same == pytest.approx(0.0, abs=1e-9)
+
+    opp = Sp3dV3D.angle(v, v * -1.0)
+    assert not math.isnan(opp)
+    assert opp == pytest.approx(math.pi, abs=1e-9)
+
+    zero = Sp3dV3D.zero()
+    assert Sp3dV3D.angle(zero, v) == 0.0
+    assert Sp3dV3D.angle(v, zero) == 0.0
+
+
+def test_angle_on_plane_identical_projected():
+    v = Sp3dV3D(1, 1, 2)
+    a = Sp3dV3D.angle_on_plane(v, v, Sp3dV3D(1, 0, 0))
+    assert not math.isnan(a)
+    assert a == pytest.approx(0.0, abs=1e-9)
+
+
+def test_ave_empty():
+    avg = Sp3dV3D.ave([])
+    assert avg == Sp3dV3D.zero()
+

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import copy
 from typing import Any
 
 from .enum_sp3d_draw_mode import EnumSp3dDrawMode
@@ -104,7 +105,7 @@ class Sp3dObj:
             name=self.name,
             author=self.author,
             physics=self.physics.deep_copy() if self.physics is not None else None,
-            option=dict(self.option) if self.option is not None else None,
+            option=copy.deepcopy(self.option) if self.option is not None else None,
             layer_num=self.layer_num,
             draw_mode=self.draw_mode,
         )
@@ -190,9 +191,12 @@ class Sp3dObj:
         Sp3dObj
             The restored object.
         """
-        version_num = int(src.get("version", 0))
+        try:
+            version_num = int(src.get("version", 0))
+        except (TypeError, ValueError):
+            version_num = 0
         if version_num <= 20:
-            return cls._from_dict_v14(src)
+            return cls.from_dict_v14(src)
 
         from .sp3d_physics import Sp3dPhysics
 
@@ -250,7 +254,7 @@ class Sp3dObj:
         }
 
     @classmethod
-    def _from_dict_v14(cls, src: dict[str, Any]) -> Sp3dObj:
+    def from_dict_v14(cls, src: dict[str, Any]) -> Sp3dObj:
         """Restore an object from an older-format dictionary (version <= 14).
 
         Parameters
@@ -306,6 +310,8 @@ class Sp3dObj:
             layer_num=layer_num,
             draw_mode=draw_mode,
         )
+
+    _from_dict_v14 = from_dict_v14
 
     # ------------------------------------------------------------------
     # Geometry operations

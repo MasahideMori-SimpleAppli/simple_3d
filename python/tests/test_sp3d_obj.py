@@ -438,3 +438,209 @@ def test_color_from_argb_int():
 def test_color_equality():
     assert Sp3dColor(1.0, 0.0, 1.0, 0.0) == Sp3dColor(1.0, 0.0, 1.0, 0.0)
     assert Sp3dColor(1.0, 0.0, 1.0, 0.0) != Sp3dColor(0.0, 0.0, 1.0, 0.0)
+
+
+# ---------------------------------------------------------------------------
+# Regression tests
+# ---------------------------------------------------------------------------
+
+def test_material_hash_with_nested_option():
+    m1 = Sp3dMaterial(
+        Sp3dColor(1.0, 0.0, 0.0, 0.0),
+        True,
+        1.0,
+        Sp3dColor(1.0, 0.0, 0.0, 0.0),
+        option={"tags": ["a", "b"], "meta": {"z": 1, "a": [2, 3]}},
+    )
+    m2 = Sp3dMaterial(
+        Sp3dColor(1.0, 0.0, 0.0, 0.0),
+        True,
+        1.0,
+        Sp3dColor(1.0, 0.0, 0.0, 0.0),
+        option={"meta": {"a": [2, 3], "z": 1}, "tags": ["a", "b"]},
+    )
+    assert m1 == m2
+    assert hash(m1) == hash(m2)
+    assert len({m1, m2}) == 1
+
+
+def test_physics_from_dict_missing_optional_keys_and_float_init():
+    p = Sp3dPhysics(mass=1, speed=20, angular_velocity=2, angle=0, name="test")
+    assert isinstance(p.mass, float)
+    assert isinstance(p.speed, float)
+    assert isinstance(p.angular_velocity, float)
+    assert isinstance(p.angle, float)
+
+    d = p.to_dict()
+    for key in ("name", "mass", "speed", "angularVelocity", "angle", "others"):
+        del d[key]
+    restored = Sp3dPhysics.from_dict(d)
+    assert restored.name is None
+    assert restored.mass is None
+    assert restored.speed is None
+    assert restored.angular_velocity is None
+    assert restored.angle is None
+    assert restored.others is None
+
+
+def test_obj_from_dict_float_version_and_public_from_dict_v14():
+    obj = _make_simple_obj()
+    v14 = obj.to_dict_v14()
+    restored_direct = Sp3dObj.from_dict_v14(v14)
+    assert len(restored_direct.vertices) == 1
+
+    v14_float_ver = dict(v14)
+    v14_float_ver["version"] = "9.0"
+    restored_float = Sp3dObj.from_dict(v14_float_ver)
+    assert len(restored_float.vertices) == 1
+
+    v14_none_ver = dict(v14)
+    v14_none_ver["version"] = None
+    restored_none = Sp3dObj.from_dict(v14_none_ver)
+    assert len(restored_none.vertices) == 1
+
+
+def test_material_from_dict_texture_coords_int_and_odd():
+    m = Sp3dMaterial(Sp3dColor(1.0, 0.0, 0.0, 0.0), True, 1.0, Sp3dColor(1.0, 0.0, 0.0, 0.0))
+    d = m.to_dict(version=2)
+    d["textureCoordinates"] = [0, 1, 2, 3, 99]
+    restored = Sp3dMaterial.from_dict(d, version=2)
+    assert restored.texture_coordinates == [(0.0, 1.0), (2.0, 3.0)]
+    assert all(isinstance(x, float) and isinstance(y, float) for x, y in restored.texture_coordinates)
+
+    d14 = m.to_dict_v14()
+    d14["texture_coordinates"] = [0, 1, 99]
+    restored14 = Sp3dMaterial.from_dict_v14(d14)
+    assert restored14.texture_coordinates == [(0.0, 1.0)]
+    assert isinstance(restored14.texture_coordinates[0][0], float)
+
+
+def test_face_from_dict_missing_material_index_and_dedup_center():
+    f1 = Sp3dFace.from_dict({"vertexIndexList": [0, 1]})
+    assert f1.material_index is None
+    f2 = Sp3dFace.from_dict_v14({"vertex_index_list": [0, 1]})
+    assert f2.material_index is None
+
+    obj = Sp3dObj([Sp3dV3D(0, 0, 0), Sp3dV3D(2, 0, 0)], [], [], [])
+    face = Sp3dFace([0, 0, 1], None)
+    assert face.get_center(obj) == Sp3dV3D(1, 0, 0)
+
+
+def test_deep_copy_nested_option_and_others():
+    obj = Sp3dObj(
+        [Sp3dV3D(0, 0, 0)],
+        [Sp3dFragment([Sp3dFace([0], 0)], option={"nested": [1, 2]})],
+        [
+            Sp3dMaterial(
+                Sp3dColor(1.0, 0.0, 0.0, 0.0),
+                True,
+                1.0,
+                Sp3dColor(1.0, 0.0, 0.0, 0.0),
+                option={"nested": {"a": [1]}},
+            )
+        ],
+        [],
+        physics=Sp3dPhysics(others={"nested": [10]}),
+        option={"nested": {"k": [100]}},
+    )
+    copied = obj.deep_copy()
+    copied.option["nested"]["k"].append(200)
+    copied.physics.others["nested"].append(20)
+    copied.fragments[0].option["nested"].append(3)
+    copied.materials[0].option["nested"]["a"].append(2)
+
+    assert obj.option == {"nested": {"k": [100]}}
+    assert obj.physics.others == {"nested": [10]}
+    assert obj.fragments[0].option == {"nested": [1, 2]}
+    assert obj.materials[0].option == {"nested": {"a": [1]}}
+
+    mat_copy = obj.materials[0].copy_with(name="changed")
+    mat_copy.option["nested"]["a"].append(99)
+    assert obj.materials[0].option == {"nested": {"a": [1]}}
+
+
+def test_add_images_and_self_aliasing():
+    obj = Sp3dObj([], [], [], [bytes([1, 2, 3])])
+    idxs = obj.add_images([bytes([4, 5]), bytes([6, 7, 8])])
+    assert idxs == [1, 2]
+    assert len(obj.images) == 3
+
+    self_idxs = obj.add_images(obj.images)
+    assert self_idxs == [3, 4, 5]
+    assert len(obj.images) == 6
+
+
+def test_cleaning_shared_material_and_unused_leading_image():
+    img0 = bytes([0])
+    img1 = bytes([1, 1])
+    img2 = bytes([2, 2, 2])
+    obj = Sp3dObj(
+        [Sp3dV3D(0, 0, 0), Sp3dV3D(1, 0, 0), Sp3dV3D(1, 1, 0), Sp3dV3D(0, 1, 0)],
+        [
+            Sp3dFragment([
+                Sp3dFace([0, 1, 2], 0),
+                Sp3dFace([0, 2, 3], 1),
+                Sp3dFace([1, 2, 3], 1),
+            ])
+        ],
+        [
+            Sp3dMaterial(Sp3dColor(1, 1, 0, 0), True, 1.0, Sp3dColor(1, 0, 0, 0), image_index=1),
+            Sp3dMaterial(Sp3dColor(1, 0, 0, 1), True, 1.0, Sp3dColor(1, 0, 0, 0), image_index=2),
+        ],
+        [img0, img1, img2],
+    )
+    obj.cleaning()
+    assert obj.images == [img1, img2]
+    assert obj.materials[0].image_index == 0
+    assert obj.materials[1].image_index == 1
+
+
+def test_from_dict_v15_material_list_v1_colors():
+    expected_bg = Sp3dColor.from_argb_int(255, 64, 128, 192)
+    expected_stroke = Sp3dColor.from_argb_int(255, 10, 20, 30)
+    obj = Sp3dObj(
+        [Sp3dV3D(0, 0, 0)],
+        [Sp3dFragment([Sp3dFace([0], 0)])],
+        [Sp3dMaterial(expected_bg, True, 1.0, expected_stroke)],
+        [],
+    )
+    d = obj.to_dict()
+    d["version"] = "21"
+    d["materials"] = {
+        "className": "Sp3dMaterialList",
+        "version": "1",
+        "material": [obj.materials[0].to_dict(version=1)],
+    }
+    restored = Sp3dObj.from_dict(d)
+    assert restored.materials[0].bg == expected_bg
+    assert restored.materials[0].stroke_color == expected_stroke
+
+
+def test_fragment_shared_vertices_transforms_and_self_move():
+    def build_obj() -> Sp3dObj:
+        return Sp3dObj(
+            [Sp3dV3D(0, 0, 0), Sp3dV3D(1, 0, 0), Sp3dV3D(1, 1, 0), Sp3dV3D(0, 1, 0)],
+            [Sp3dFragment([Sp3dFace([0, 1, 2], 0), Sp3dFace([0, 2, 3], 0)])],
+            [Sp3dMaterial(Sp3dColor(1, 0, 1, 0), True, 1.0, Sp3dColor(1, 0, 0, 0))],
+            [],
+        )
+
+    o_move = build_obj()
+    o_move.fragments[0].move(o_move, o_move.vertices[1])
+    assert o_move.vertices[0].equals(Sp3dV3D(1, 0, 0), 1e-6)
+    assert o_move.vertices[1].equals(Sp3dV3D(2, 0, 0), 1e-6)
+    assert o_move.vertices[2].equals(Sp3dV3D(2, 1, 0), 1e-6)
+    assert o_move.vertices[3].equals(Sp3dV3D(1, 1, 0), 1e-6)
+
+    o_rot = build_obj()
+    o_rot.fragments[0].rotate_in_place(o_rot, Sp3dV3D(0, 0, 1), math.pi / 2)
+    assert o_rot.vertices[0].equals(Sp3dV3D(1, 0, 0), 1e-6)
+    assert o_rot.vertices[1].equals(Sp3dV3D(1, 1, 0), 1e-6)
+    assert o_rot.vertices[2].equals(Sp3dV3D(0, 1, 0), 1e-6)
+    assert o_rot.vertices[3].equals(Sp3dV3D(0, 0, 0), 1e-6)
+
+    o_scale = build_obj()
+    o_scale.fragments[0].scale(Sp3dV3D(0, 0, 0), o_scale, 2.0)
+    assert o_scale.vertices[0].equals(Sp3dV3D(0, 0, 0), 1e-6)
+    assert o_scale.vertices[2].equals(Sp3dV3D(2, 2, 0), 1e-6)
+

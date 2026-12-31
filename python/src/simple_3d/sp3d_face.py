@@ -80,7 +80,7 @@ class Sp3dFace:
         """
         return cls(
             [int(i) for i in src["vertexIndexList"]],
-            src["materialIndex"],
+            src.get("materialIndex"),
         )
 
     def to_dict_v14(self) -> dict[str, Any]:
@@ -115,7 +115,7 @@ class Sp3dFace:
         """
         return cls(
             [int(i) for i in src["vertex_index_list"]],
-            src["material_index"],
+            src.get("material_index"),
         )
 
     # ------------------------------------------------------------------
@@ -306,7 +306,7 @@ class Sp3dFace:
         """
         from .sp3d_v3d import Sp3dV3D as _V3D
 
-        return _V3D.ave(self.get_vertices(parent))
+        return _V3D.ave([parent.vertices[i] for i in dict.fromkeys(self.vertex_index_list)])
 
     def update_vertices_indexes(self, update_map: dict[int, int]) -> None:
         """Update vertex indices according to *update_map*.

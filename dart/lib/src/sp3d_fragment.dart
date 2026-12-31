@@ -1,4 +1,5 @@
 import 'package:simple_3d/src/sp3d_face_list.dart';
+import 'package:simple_3d/src/sp3d_option_util.dart';
 import 'package:simple_3d/simple_3d.dart';
 
 ///
@@ -53,7 +54,7 @@ class Sp3dFragment {
         physics: physics?.deepCopy(),
         isTouchable: isTouchable,
         name: name,
-        option: option != null ? {...option!} : null);
+        option: option != null ? deepCopyOptionMap(option!) : null);
   }
 
   /// Convert the object to a dictionary.
