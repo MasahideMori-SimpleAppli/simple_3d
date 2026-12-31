@@ -199,8 +199,10 @@ class Sp3dFace:
         Sp3dFace
             This face after the translation.
         """
-        for i in self.vertex_index_list:
-            parent.vertices[i].add(v)
+        # Copy v so that the movement amount does not change even if v is one of the target vertices.
+        d = v.deep_copy()
+        for i in set(self.vertex_index_list):
+            parent.vertices[i].add(d)
         return self
 
     def rotate(self, parent: Sp3dObj, nor_axis: Sp3dV3D, radian: float) -> Sp3dFace:
@@ -221,7 +223,7 @@ class Sp3dFace:
         Sp3dFace
             This face after rotation.
         """
-        for i in self.vertex_index_list:
+        for i in set(self.vertex_index_list):
             parent.vertices[i].rotate(nor_axis, radian)
         return self
 

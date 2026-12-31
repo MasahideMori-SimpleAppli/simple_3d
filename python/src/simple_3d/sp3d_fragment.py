@@ -222,8 +222,10 @@ class Sp3dFragment:
         Sp3dFragment
             This fragment after the translation.
         """
-        for face in self.faces:
-            face.move(parent, v)
+        # Copy v so that the movement amount does not change even if v is one of the target vertices.
+        d = v.deep_copy()
+        for vtx in self._get_unique_vertices(parent):
+            vtx.add(d)
         return self
 
     def rotate(self, parent: Sp3dObj, nor_axis: Sp3dV3D, radian: float) -> Sp3dFragment:
@@ -244,8 +246,8 @@ class Sp3dFragment:
         Sp3dFragment
             This fragment after rotation.
         """
-        for face in self.faces:
-            face.rotate(parent, nor_axis, radian)
+        for vtx in self._get_unique_vertices(parent):
+            vtx.rotate(nor_axis, radian)
         return self
 
     def rotate_in_place(self, parent: Sp3dObj, nor_axis: Sp3dV3D, radian: float) -> Sp3dFragment:
@@ -271,9 +273,7 @@ class Sp3dFragment:
         """
         from .sp3d_v3d import Sp3dV3D as _V3D
 
-        frag_vertices: list[Sp3dV3D] = []
-        for face in self.faces:
-            frag_vertices.extend(face.get_vertices(parent))
+        frag_vertices = self._get_unique_vertices(parent)
         center = _V3D.ave(frag_vertices)
         diff = _V3D(0.0, 0.0, 0.0) - center
         for vtx in frag_vertices:
@@ -313,9 +313,7 @@ class Sp3dFragment:
         """
         from .sp3d_v3d import Sp3dV3D as _V3D
 
-        frag_vertices: list[Sp3dV3D] = []
-        for face in self.faces:
-            frag_vertices.extend(face.get_vertices(parent))
+        frag_vertices = self._get_unique_vertices(parent)
         diff = _V3D(0.0, 0.0, 0.0) - center
         for vtx in frag_vertices:
             vtx.add(diff)
@@ -325,6 +323,21 @@ class Sp3dFragment:
         for vtx in frag_vertices:
             vtx.add(neg_diff)
         return self
+
+    def _get_unique_vertices(self, parent: Sp3dObj) -> list[Sp3dV3D]:
+        """Return the vertices used by this fragment without duplicates.
+
+        Parameters
+        ----------
+        parent : Sp3dObj
+            The parent object that owns the vertex list.
+
+        Returns
+        -------
+        list of Sp3dV3D
+            References to the vertices of the parent object.
+        """
+        return [parent.vertices[i] for i in self.get_unique_vertices_indexes()]
 
     def scale(self, bp: Sp3dV3D, parent: Sp3dObj, mag: float) -> Sp3dFragment:
         """Scale all vertices of this fragment relative to *bp* and return self.
@@ -347,9 +360,7 @@ class Sp3dFragment:
         Sp3dFragment
             This fragment after scaling.
         """
-        frag_vertices: list[Sp3dV3D] = []
-        for face in self.faces:
-            frag_vertices.extend(face.get_vertices(parent))
+        frag_vertices = self._get_unique_vertices(parent)
         for vtx in frag_vertices:
             vtx.set(bp + (vtx - bp) * mag)
         return self
@@ -369,10 +380,7 @@ class Sp3dFragment:
         """
         from .sp3d_v3d import Sp3dV3D as _V3D
 
-        all_v: list[Sp3dV3D] = []
-        for face in self.faces:
-            all_v.extend(face.get_vertices(parent))
-        return _V3D.ave(all_v)
+        return _V3D.ave(self._get_unique_vertices(parent))
 
     def reverse(self) -> None:
         """Reverse the orientation of all faces in this fragment in place."""

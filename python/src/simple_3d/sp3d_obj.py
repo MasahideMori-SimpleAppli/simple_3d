@@ -324,8 +324,10 @@ class Sp3dObj:
         Sp3dObj
             This object after the translation.
         """
+        # Copy v so that the movement amount does not change even if v is one of the vertices.
+        d = v.deep_copy()
         for vtx in self.vertices:
-            vtx.add(v)
+            vtx.add(d)
         return self
 
     def rotate(self, nor_axis: Sp3dV3D, radian: float) -> Sp3dObj:
@@ -499,7 +501,7 @@ class Sp3dObj:
         """
         now_len = len(self.vertices)
         result = []
-        for i, vtx in enumerate(v):
+        for i, vtx in enumerate(list(v)):
             self.vertices.append(vtx)
             result.append(now_len + i)
         return result
@@ -522,7 +524,7 @@ class Sp3dObj:
         """
         now_len = len(self.materials)
         result = []
-        for i, mat in enumerate(m):
+        for i, mat in enumerate(list(m)):
             self.materials.append(mat)
             result.append(now_len + i)
         return result
@@ -568,7 +570,7 @@ class Sp3dObj:
         """
         now_len = len(self.images)
         result = []
-        for i, img in enumerate(images):
+        for i, img in enumerate(list(images)):
             self.images.append(img)
             result.append(now_len + i)
         return result
@@ -612,22 +614,23 @@ class Sp3dObj:
 
         # --- remove unused images ---
         image_uses = [False] * len(self.images)
-        image_index_targets: list[Sp3dFace] = []
+        # Keyed by id so that a material shared by multiple faces is adjusted only once.
+        image_index_targets: dict[int, Sp3dMaterial] = {}
         material_index_targets: list[Sp3dFace] = []
 
         for face in all_faces:
             if face.material_index is not None:
                 material_index_targets.append(face)
-                img_idx = self.materials[face.material_index].image_index
+                mat = self.materials[face.material_index]
+                img_idx = mat.image_index
                 if img_idx is not None:
                     image_uses[img_idx] = True
-                    image_index_targets.append(face)
+                    image_index_targets[id(mat)] = mat
 
         for i in range(len(image_uses) - 1, -1, -1):
             if not image_uses[i]:
                 self.images.pop(i)
-                for face in image_index_targets:
-                    mat = self.materials[face.material_index]  # type: ignore[index]
+                for mat in image_index_targets.values():
                     if mat.image_index is not None and mat.image_index > i:
                         mat.image_index -= 1
 

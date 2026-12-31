@@ -388,6 +388,7 @@ class Sp3dV3D:
         """Return the angle in radians between vectors *a* and *b*.
 
         To convert to degrees: ``degrees = radian * 180 / pi``.
+        If either vector has zero length, ``0`` is returned.
 
         Parameters
         ----------
@@ -401,12 +402,19 @@ class Sp3dV3D:
         float
             The unsigned angle between *a* and *b* in radians.
         """
-        return math.acos(Sp3dV3D.dot(a, b) / (a.len() * b.len()))
+        len_a = a.len()
+        len_b = b.len()
+        if len_a == 0 or len_b == 0:
+            return 0.0
+        na = a / len_a
+        nb = b / len_b
+        return math.atan2(Sp3dV3D.cross(na, nb).len(), Sp3dV3D.dot(na, nb))
 
     def angle_to(self, other: Sp3dV3D) -> float:
         """Return the angle in radians between this vector and *other*.
 
         To convert to degrees: ``degrees = radian * 180 / pi``.
+        If either vector has zero length, ``0`` is returned.
 
         Parameters
         ----------
@@ -505,7 +513,7 @@ class Sp3dV3D:
             v_proj = v − (v·n̂) n̂
 
         *normal* does not need to be normalized. If *normal* has zero length,
-        this vector is returned unchanged.
+        a copy of this vector is returned.
 
         Parameters
         ----------
@@ -796,6 +804,8 @@ class Sp3dV3D:
     def ave(v: list[Sp3dV3D]) -> Sp3dV3D:
         """Return the component-wise average of a list of vectors.
 
+        If the list is empty, a zero vector is returned.
+
         Parameters
         ----------
         v : list of Sp3dV3D
@@ -807,6 +817,8 @@ class Sp3dV3D:
             A new vector equal to the mean of all vectors in *v*.
         """
         n = len(v)
+        if n == 0:
+            return Sp3dV3D(0.0, 0.0, 0.0)
         sx = sy = sz = 0.0
         for i in v:
             sx += i.x

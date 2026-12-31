@@ -1,5 +1,27 @@
 # Changelog
 
+## [17.3.2] - 2026-12-31
+
+### Fixed
+- `Sp3dObj`: `cleaning` could shift `image_index` multiple times when a material was shared by multiple faces.
+- `Sp3dObj`: `add_vertices`, `add_materials`, and `add_images` never finished when this object's own
+  non-empty list was passed.
+- `Sp3dFragment`: `move`, `rotate`, `rotate_in_place`, `rotate_by`, and `scale` transformed vertices shared by
+  multiple faces more than once.
+  - `get_center` and the rotation center of `rotate_in_place` are now the average of the unique vertices,
+    so the result changes for fragments with shared vertices.
+- `Sp3dFace`: `move`, `rotate`, `rotate_in_place`, and `rotate_by` transformed a vertex more than once when its
+  index was duplicated in the face.
+- `Sp3dObj`, `Sp3dFragment`, `Sp3dFace`: the movement amount of `move` changed partway through when one of the
+  target vertices was passed as the argument.
+- `Sp3dV3D`: `angle`, `angle_to`, and `angle_on_plane` could raise `ValueError` due to rounding errors.
+
+### Changed
+- `Sp3dV3D`: `angle` and `angle_to` now return `0` if either vector has zero length, and `ave` returns a zero
+  vector for an empty list, instead of raising `ZeroDivisionError`.
+- The source code has moved to the `python` directory of the
+  [simple_3d](https://github.com/MasahideMori-SimpleAppli/simple_3d) repository.
+
 ## [17.3.1] - 2026-04-30
 
 ### Fixed
